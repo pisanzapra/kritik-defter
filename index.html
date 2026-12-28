@@ -183,8 +183,9 @@ nav.tabs .sv{margin-left:auto;align-self:center;font-size:13px;color:var(--mute)
     </div>
 
 <style>
-.ed{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
-.edh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--line);background:var(--soft);position:sticky;top:49px;z-index:3}
+.ed{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:clip}
+.edh{border-radius:14px 14px 0 0}
+.edh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--line);background:var(--soft);position:sticky;top:var(--navh,55px);z-index:3}
 .edh button{min-height:38px;min-width:38px;padding:0 10px;font-size:15px;background:var(--card)}
 .edh .sep{width:1px;height:26px;background:var(--line);margin:0 2px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-right:6px}
@@ -220,6 +221,8 @@ nav.tabs .sv{margin-left:auto;align-self:center;font-size:13px;color:var(--mute)
 .grip::before{content:'';width:44px;height:4px;border-radius:2px;background:var(--mute);opacity:.5}
 .grip:hover::before,.grip.on::before{opacity:1;background:var(--pr)}
 .grip:focus-visible{outline:2px solid var(--pr);outline-offset:-2px}
+.tgrip{height:14px;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;margin-top:-2px}
+.it textarea,#texOut{resize:none;border-radius:8px 8px 0 0}
 </style>
 <style>
 .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -415,7 +418,7 @@ nav.tabs .sv{margin-left:auto;align-self:center;font-size:13px;color:var(--mute)
       </div>
       <div class="msg" id="xMsg"></div>
       <details open><summary style="cursor:pointer;font-weight:600;padding:4px 0">Önizleme</summary><div class="paper" id="xPrev"></div></details>
-      <details><summary style="cursor:pointer;font-weight:600;padding:4px 0">LaTeX kaynağı (main.tex)</summary><textarea id="texOut" readonly></textarea></details>
+      <details><summary style="cursor:pointer;font-weight:600;padding:4px 0">LaTeX kaynağı (main.tex)</summary><textarea id="texOut" readonly></textarea><div class="grip tgrip" data-for="texOut" role="separator" tabindex="0" aria-label="LaTeX kaynağı yüksekliği" title="Sürükleyerek uzat"></div></details>
     </div>
   </div>
 </section>
@@ -1122,7 +1125,7 @@ function itemHtml(kind,x){
   <div class="meta"><select data-f="status" aria-label="Durum">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${x.status===k?'selected':''}>${v}</option>`).join('')}</select>
   ${kind==='g'?`<label>Son tarih<input type="date" data-f="due" value="${esc(x.due||'')}"></label>${late?'<span class="late">Süresi geçti</span>':''}`:''}
   ${x.src&&/^\d{4}-\d{2}-\d{2}$/.test(x.src)?`<button type="button" data-go="${esc(x.src)}">${esc(shortDate(x.src))} kaydı</button>`:''}</div>
-  <textarea data-f="note" id="${kind}n-${esc(x.id)}" rows="${x.note?3:1}" placeholder="${kind==='g'?'Not, alt adımlar…':'Bulduklarım, kaynaklar…'}">${esc(x.note||'')}</textarea></div>
+  <textarea data-f="note" id="${kind}n-${esc(x.id)}" rows="${x.note?3:1}" placeholder="${kind==='g'?'Not, alt adımlar…':'Bulduklarım, kaynaklar…'}">${esc(x.note||'')}</textarea><div class="grip tgrip" data-for="${kind}n-${esc(x.id)}" role="separator" tabindex="0" aria-label="Not alanının yüksekliği: sürükle ya da ok tuşlarını kullan" title="Sürükleyerek uzat"></div></div>
   <button type="button" class="x" aria-label="Sil" title="Sil">×</button></article>`;
 }
 function renderItems(kind,force){
@@ -1133,6 +1136,7 @@ function renderItems(kind,force){
   $(kind+'Filt').innerHTML=[['open',(kind==='g'?'Açık':'Bekleyen')+' '+nOpen],['done',ST.tamam+' '+nDone],['all','Tümü '+all.length]].map(([k,l])=>`<button type="button" class="chip" data-fl="${k}" aria-pressed="${filt[kind]===k}">${l}</button>`).join('');
   const L=all.filter(x=>(filt[kind]==='all'||(filt[kind]==='done')===(x.status==='tamam'))&&(!q||lower((x.q||'')+' '+(x.note||'')).includes(q)));
   list.innerHTML=L.length?L.map(x=>itemHtml(kind,x)).join(''):`<div class="empty">${all.length?'Bu filtrede kayıt yok.':kind==='g'?'Henüz hedef yok. Yukarıdan ekleyebilirsin.':'Henüz soru yok. Defterine not ettiğin soruları buraya ekle.'}</div>`;
+  applyTH(list);
   const u=undo[kind];$(kind+'Undo').innerHTML=u?`“${esc(u.x.title||u.x.q||'')}” silindi <button type="button" data-undo="${kind}">Geri al</button>`:'';
 }
 function addItem(kind,x){const id=newId(),m=kind==='g'?S.goals:S.research;m[id]={status:'acik',note:'',created:new Date().toISOString(),...x};touch(kind+':'+id);return id}
@@ -1201,7 +1205,7 @@ $('cToken').addEventListener('focus',()=>{if(/^•+$/.test($('cToken').value))$(
 
 /* ---------- tabs ---------- *//* ---------- tabs ---------- */
 const TABS=['gunluk','hedefler','arastirma','ogrendiklerim','rapor','ayarlar'];
-function route(){const h=location.hash.slice(1);tab=TABS.includes(h)?h:'gunluk';TABS.forEach(t=>$('v-'+t).hidden=t!==tab);document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.t===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(tab==='ogrendiklerim')renderLearn();if(tab==='rapor')renderExport();if(tab==='hedefler')renderItems('g',true);if(tab==='arastirma')renderItems('r',true)}
+function route(){const h=location.hash.slice(1);tab=TABS.includes(h)?h:'gunluk';TABS.forEach(t=>$('v-'+t).hidden=t!==tab);document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.t===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(tab==='ogrendiklerim')renderLearn();if(tab==='rapor'){renderExport();applyTH($('v-rapor'))}if(tab==='hedefler')renderItems('g',true);if(tab==='arastirma')renderItems('r',true)}
 
 function renderAll(force){
   renderHeader();renderCal();renderDay(force);renderSettings();
@@ -1242,6 +1246,7 @@ vis.addEventListener('paste',e=>{e.preventDefault();const tx=e.clipboardData.get
 vis.addEventListener('click',e=>{const m=e.target.closest('.m,.math');if(m&&vis.contains(m)&&vis.isContentEditable)openMath(m)});
 vis.addEventListener('keyup',saveRange);vis.addEventListener('mouseup',saveRange);
 $('src').addEventListener('input',srcInput);
+{const nav=document.querySelector('nav.tabs');const ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--navh',nav.offsetHeight+'px'));ro.observe(nav)}
 {const MIN={vis:340,src:440},KEY='kritikdefter.edh';let H={};try{H=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
  const el=()=>edMode==='vis'?$('vis'):$('src');
  const apply=()=>{for(const m of ['vis','src']){const e=m==='vis'?$('vis'):$('src');const h=Math.max(MIN[m],H[m]||MIN[m]);e.style.height=h+'px'}};
@@ -1255,6 +1260,20 @@ $('src').addEventListener('input',srcInput);
  g.addEventListener('keydown',e=>{const st=e.shiftKey?120:40;if(e.key==='ArrowDown'){e.preventDefault();setH(el().getBoundingClientRect().height+st);save()}else if(e.key==='ArrowUp'){e.preventDefault();setH(el().getBoundingClientRect().height-st);save()}});
  g.addEventListener('dblclick',()=>{H[edMode]=MIN[edMode];apply();save()});
  apply();}
+const TH='kritikdefter.th';let TS={};try{TS=JSON.parse(localStorage.getItem(TH)||'{}')}catch(e){}
+function applyTH(root){root.querySelectorAll('.grip[data-for]').forEach(g=>{const t=document.getElementById(g.dataset.for);if(!t)return;if(!t.dataset.min&&t.offsetHeight)t.dataset.min=t.offsetHeight;const h=TS[g.dataset.for];if(h)t.style.height=Math.max(+t.dataset.min||44,h)+'px'})}
+{let cur=null,y0=0,h0=0;
+ const tOf=g=>document.getElementById(g.dataset.for);
+ const minOf=t=>{if(!t.dataset.min)t.dataset.min=t.offsetHeight||44;return +t.dataset.min};
+ const setT=(g,t,h)=>{h=Math.max(minOf(t),Math.round(h));t.style.height=h+'px';TS[g.dataset.for]=h};
+ const saveT=()=>{try{localStorage.setItem(TH,JSON.stringify(TS))}catch(e){}};
+ document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip[data-for]');if(!g)return;const t=tOf(g);if(!t)return;e.preventDefault();minOf(t);g.setPointerCapture(e.pointerId);g.classList.add('on');cur={g,t};y0=e.clientY;h0=t.getBoundingClientRect().height});
+ document.addEventListener('pointermove',e=>{if(cur)setT(cur.g,cur.t,h0+e.clientY-y0)});
+ const end=()=>{if(!cur)return;cur.g.classList.remove('on');cur=null;saveT()};
+ document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+ document.addEventListener('keydown',e=>{const g=e.target.closest?.('.grip[data-for]');if(!g||!/Arrow(Up|Down)/.test(e.key))return;const t=tOf(g);if(!t)return;e.preventDefault();setT(g,t,t.getBoundingClientRect().height+(e.key==='ArrowDown'?1:-1)*(e.shiftKey?120:40));saveT()});
+ document.addEventListener('dblclick',e=>{const g=e.target.closest('.grip[data-for]');if(!g)return;const t=tOf(g);if(!t)return;t.style.height=minOf(t)+'px';delete TS[g.dataset.for];saveT()});
+}
 $('src').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();$('src').setRangeText('  ',$('src').selectionStart,$('src').selectionEnd,'end');srcInput()}});
 $('tb').addEventListener('mousedown',e=>{if(e.target.closest('button[data-c]'))e.preventDefault()});
 $('tb').addEventListener('click',e=>{const m=e.target.closest('button[data-mode]');if(m){setMode(m.dataset.mode);return}const b=e.target.closest('button[data-c]');if(b)tbAction(b.dataset.c)});
