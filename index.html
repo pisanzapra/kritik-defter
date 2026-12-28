@@ -77,6 +77,7 @@ nav.tabs .sv{margin-left:auto;align-self:center;font-size:13px;color:var(--mute)
   <a href="#gunluk" data-t="gunluk">Günlük</a>
   <a href="#hedefler" data-t="hedefler">Hedefler</a>
   <a href="#arastirma" data-t="arastirma">Araştırma listesi</a>
+  <a href="#referanslar" data-t="referanslar">Referanslar</a>
   <a href="#ogrendiklerim" data-t="ogrendiklerim">Öğrendiklerim</a>
   <a href="#rapor" data-t="rapor">Rapor oluştur</a>
   <a href="#ayarlar" data-t="ayarlar">Ayarlar</a>
@@ -92,7 +93,7 @@ nav.tabs .sv{margin-left:auto;align-self:center;font-size:13px;color:var(--mute)
 <div class="inbox" id="inbox" hidden><div class="wrap"><p id="inboxTxt"></p><button class="pri" id="inboxGo">İçe aktar</button><button id="inboxNo">Yoksay</button></div></div>
 
 <style>
-.day{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;padding:24px 0 60px}
+.day{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;padding-top:24px;padding-bottom:60px}
 @media(max-width:900px){.day{grid-template-columns:minmax(0,1fr)}}
 .cal{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
 .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -288,7 +289,7 @@ nav.tabs .sv{margin-left:auto;align-self:center;font-size:13px;color:var(--mute)
 </section>
 
 <style>
-.lv{padding:24px 0 60px}
+.lv{padding-top:24px;padding-bottom:60px}
 .lv h2{font-size:clamp(28px,4vw,40px)}
 .lv .lead{color:var(--mute);max-width:70ch;margin:6px 0 18px}
 .lf{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}
@@ -345,6 +346,28 @@ nav.tabs .sv{margin-left:auto;align-self:center;font-size:13px;color:var(--mute)
   <div class="cards" id="rList"></div>
 </section>
 
+<style>
+.refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.refs a,.rl a{color:var(--pr);text-decoration:none}
+.refs a{font-size:13px;background:var(--soft);padding:3px 10px;border-radius:999px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.refs a:hover,.rl a:hover{text-decoration:underline}
+.rg{border:1px solid var(--line);border-left:4px solid var(--pr);border-radius:12px;background:var(--card);padding:14px 18px}
+.rg h3{font-size:18px;margin:0 0 4px}
+.rg .meta{font-size:13px;color:var(--mute);margin-bottom:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rg .meta button{min-height:30px;padding:0 10px;font-size:13px;border:0;background:var(--soft);color:var(--pr)}
+.rl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rl li{display:grid;gap:1px}
+.rl a b{font-weight:600}
+.rl small{color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+</style>
+<section id="v-referanslar" class="wrap lv" hidden>
+  <h2>Referanslar</h2>
+  <p class="lead">Araştırma listendeki ve günlük kayıtlarındaki kaynak bağlantıları, ait oldukları başlığın altında. Bağlantılar yeni sekmede açılır. Yeni bir kaynak eklemek için ilgili sorunun “Bulduklarım” alanına bağlantıyı yapıştırman yeterli; burada kendiliğinden görünür.</p>
+  <div class="lf" style="margin-bottom:0"><label>Ara<input id="refQ" type="search" placeholder="başlık ya da site adı"></label></div>
+  <div class="cnt" id="refCount" style="margin-top:12px"></div>
+  <div class="cards" id="refList"></div>
+</section>
+
 <section id="v-ogrendiklerim" class="wrap lv" hidden>
   <h2>Öğrendiklerim</h2>
   <p class="lead">Her günün raporundaki “Öğrendiklerim” bölümleri burada birikir. Ara, etikete göre süz, bir tarihe tıklayıp o günün tam kaydına dön.</p>
@@ -358,7 +381,7 @@ nav.tabs .sv{margin-left:auto;align-self:center;font-size:13px;color:var(--mute)
 </section>
 
 <style>
-.xv{padding:24px 0 60px}
+.xv{padding-top:24px;padding-bottom:60px}
 .xv h2{font-size:clamp(28px,4vw,40px)}
 .xg{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;margin-top:18px}
 @media(max-width:900px){.xg{grid-template-columns:minmax(0,1fr)}}
@@ -462,7 +485,7 @@ nav.tabs .sv{margin-left:auto;align-self:center;font-size:13px;color:var(--mute)
         <div class="msg" id="cMsg"></div>
       </div>
       <div class="note" id="storeInfo"></div>
-      <div class="note">Uygulama sürümü: 28.12.2026-3</div>
+      <div class="note">Uygulama sürümü: 28.12.2026-4</div>
     </div>
   </div>
 </section>
@@ -1126,7 +1149,7 @@ function itemHtml(kind,x){
   <div class="meta"><select data-f="status" aria-label="Durum">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${x.status===k?'selected':''}>${v}</option>`).join('')}</select>
   ${kind==='g'?`<label>Son tarih<input type="date" data-f="due" value="${esc(x.due||'')}"></label>${late?'<span class="late">Süresi geçti</span>':''}`:''}
   ${x.src&&/^\d{4}-\d{2}-\d{2}$/.test(x.src)?`<button type="button" data-go="${esc(x.src)}">${esc(shortDate(x.src))} kaydı</button>`:''}</div>
-  <textarea data-f="note" id="${kind}n-${esc(x.id)}" rows="${x.note?3:1}" placeholder="${kind==='g'?'Not, alt adımlar…':'Bulduklarım, kaynaklar…'}">${esc(x.note||'')}</textarea><div class="grip tgrip" data-for="${kind}n-${esc(x.id)}" role="separator" tabindex="0" aria-label="Not alanının yüksekliği: sürükle ya da ok tuşlarını kullan" title="Sürükleyerek uzat"></div></div>
+  <textarea data-f="note" id="${kind}n-${esc(x.id)}" rows="${x.note?3:1}" placeholder="${kind==='g'?'Not, alt adımlar…':'Bulduklarım, kaynaklar…'}">${esc(x.note||'')}</textarea><div class="grip tgrip" data-for="${kind}n-${esc(x.id)}" role="separator" tabindex="0" aria-label="Not alanının yüksekliği: sürükle ya da ok tuşlarını kullan" title="Sürükleyerek uzat"></div>${(()=>{const us=urlsIn(x.note);return us.length?`<div class="refs">${us.map(refLink).join('')}</div>`:''})()}</div>
   <button type="button" class="x" aria-label="Sil" title="Sil">×</button></article>`;
 }
 function renderItems(kind,force){
@@ -1204,14 +1227,31 @@ $('cNow').onclick=()=>sync();
 $('cOff').onclick=()=>{cloud.token='';try{localStorage.setItem(CK,JSON.stringify(cloud))}catch(e){}cloudSt={state:'off',at:null,err:''};renderCloud();setSave('saved')};
 $('cToken').addEventListener('focus',()=>{if(/^•+$/.test($('cToken').value))$('cToken').value=''});
 
-/* ---------- tabs ---------- *//* ---------- tabs ---------- */
-const TABS=['gunluk','hedefler','arastirma','ogrendiklerim','rapor','ayarlar'];
-function route(){const h=location.hash.slice(1);tab=TABS.includes(h)?h:'gunluk';TABS.forEach(t=>$('v-'+t).hidden=t!==tab);document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.t===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(tab==='ogrendiklerim')renderLearn();if(tab==='rapor'){renderExport();applyTH($('v-rapor'))}if(tab==='hedefler')renderItems('g',true);if(tab==='arastirma')renderItems('r',true)}
+/* ---------- references ---------- */
+const urlsIn=t=>{const out=[];for(let m of String(t||'').matchAll(/https?:\/\/[^\s<>"'`\\{}]+/g)){let u=m[0].replace(/[.,;:!?)\]]+$/,'');try{const x=new URL(u);if(!/^https?:$/.test(x.protocol))continue;if(!out.includes(x.href))out.push(x.href)}catch(e){}}return out};
+const refLabel=u=>{try{const x=new URL(u);let path=decodeURIComponent(x.pathname+x.search).replace(/\/$/,'');if(path.length>70)path=path.slice(0,67)+'…';return{host:x.hostname.replace(/^www\./,''),path}}catch(e){return{host:u,path:''}}};
+const refLink=u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(refLabel(u).host)}</a>`;
+function renderRefs(){
+  const q=lower($('refQ').value.trim()),groups=[];
+  for(const x of sortedItems('r')){const us=urlsIn(x.note);if(us.length)groups.push({kind:'r',title:x.q||'',sub:RST[x.status]||'',src:x.src,urls:us})}
+  for(const x of sortedItems('g')){const us=urlsIn(x.note);if(us.length)groups.push({kind:'g',title:x.title||'',sub:'Hedef · '+(GST[x.status]||''),src:x.src,urls:us})}
+  for(const k of Object.keys(S.days).sort().reverse()){const us=urlsIn(S.days[k].report);if(us.length)groups.push({kind:'d',title:longDate(k),sub:'Günlük kayıt',src:k,urls:us})}
+  const G=groups.map(g=>({...g,urls:q&&!lower(g.title).includes(q)?g.urls.filter(u=>lower(u).includes(q)):g.urls})).filter(g=>g.urls.length);
+  const n=G.reduce((a,g)=>a+g.urls.length,0);
+  $('refCount').textContent=n?`${n} bağlantı · ${G.length} başlık`:'';
+  $('refList').innerHTML=G.length?G.map(g=>`<article class="rg"><h3>${esc(g.title)}</h3><div class="meta"><span>${esc(g.sub)}</span>${g.src&&/^\d{4}-\d{2}-\d{2}$/.test(g.src)?`<button type="button" data-go="${esc(g.src)}">${esc(shortDate(g.src))} kaydı</button>`:''}${g.kind!=='d'?`<button type="button" data-open="${g.kind}">Listede aç</button>`:''}</div><ul class="rl">${g.urls.map(u=>{const l=refLabel(u);return `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><b>${esc(l.host)}</b></a><small>${esc(l.path)}</small></li>`}).join('')}</ul></article>`).join(''):`<div class="empty">${groups.length?'Bu aramaya uyan bağlantı yok.':'Henüz kaynak bağlantısı yok. Araştırma listesindeki bir sorunun “Bulduklarım” alanına bağlantı yapıştırınca burada görünür.'}</div>`;
+}
+$('refQ').addEventListener('input',renderRefs);
+$('refList').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){goDay(g.dataset.go);return}const o=e.target.closest('[data-open]');if(o){location.hash=o.dataset.open==='g'?'hedefler':'arastirma'}});
+
+/* ---------- tabs ---------- */
+const TABS=['gunluk','hedefler','arastirma','referanslar','ogrendiklerim','rapor','ayarlar'];
+function route(){const h=location.hash.slice(1);tab=TABS.includes(h)?h:'gunluk';TABS.forEach(t=>$('v-'+t).hidden=t!==tab);document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.t===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(tab==='ogrendiklerim')renderLearn();if(tab==='rapor'){renderExport();applyTH($('v-rapor'))}if(tab==='hedefler')renderItems('g',true);if(tab==='arastirma')renderItems('r',true);if(tab==='referanslar')renderRefs()}
 
 function renderAll(force){
   renderHeader();renderCal();renderDay(force);renderSettings();
   if(tab==='ogrendiklerim')renderLearn();
-  if(tab==='hedefler')renderItems('g');if(tab==='arastirma')renderItems('r');renderInbox();
+  if(tab==='hedefler')renderItems('g');if(tab==='arastirma')renderItems('r');if(tab==='referanslar'&&!$('v-referanslar').contains(document.activeElement))renderRefs();renderInbox();
   if(tab==='rapor'&&!$('v-rapor').contains(document.activeElement))renderExport();
 }
 function goDay(d){sel=d;month=d.slice(0,7);if(tab!=='gunluk')location.hash='gunluk';renderCal();renderDay(true);scrollTo({top:0,behavior:'smooth'})}
