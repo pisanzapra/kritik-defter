@@ -211,10 +211,15 @@ nav.tabs .sv{margin-left:auto;align-self:center;font-size:13px;color:var(--mute)
 .doc .math{text-align:center;margin:10px 0;cursor:pointer;overflow-x:auto}
 .doc[contenteditable=true] .m:hover,.doc[contenteditable=true] .math:hover{background:var(--soft)}
 .src{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.src textarea{border:0;border-right:1px solid var(--line);border-radius:0;min-height:440px;resize:vertical;font-family:var(--mono);font-size:14px;line-height:1.6;padding:18px;background:var(--card);tab-size:2}
+.src textarea{border:0;border-right:1px solid var(--line);border-radius:0;min-height:440px;resize:none;font-family:var(--mono);font-size:14px;line-height:1.6;padding:18px;background:var(--card);tab-size:2}
 @media(max-width:760px){.src{grid-template-columns:minmax(0,1fr)}.src textarea{border-right:0;border-bottom:1px solid var(--line)}}
 .src .doc{min-height:0;font-size:16px}
 .hint{font-size:13px;color:var(--mute);padding:8px 12px;border-top:1px solid var(--line)}
+#vis{overflow:auto}
+.grip{height:18px;display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;border-top:1px solid var(--line);background:var(--soft);user-select:none}
+.grip::before{content:'';width:44px;height:4px;border-radius:2px;background:var(--mute);opacity:.5}
+.grip:hover::before,.grip.on::before{opacity:1;background:var(--pr)}
+.grip:focus-visible{outline:2px solid var(--pr);outline-offset:-2px}
 </style>
 <style>
 .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -272,6 +277,7 @@ nav.tabs .sv{margin-left:auto;align-self:center;font-size:13px;color:var(--mute)
           <textarea id="src" spellcheck="false" aria-label="LaTeX kaynağı"></textarea>
           <div class="doc" id="prev"></div>
         </div>
+        <div class="grip" id="edGrip" role="separator" aria-orientation="horizontal" aria-label="Editör yüksekliği: sürükle ya da ok tuşlarını kullan" tabindex="0" title="Sürükleyerek uzat"></div>
         <div class="hint" id="edHint">Görsel modda yazdıkların arka planda LaTeX'e çevrilir. Tab / Shift+Tab ile liste girintisi değişir; formüle tıklayıp düzenleyebilirsin. Gri kutular görsel modda düzenlenemeyen LaTeX komutlarıdır — LaTeX modunda değiştirebilirsin.</div>
       </div>
     </div>
@@ -1236,6 +1242,19 @@ vis.addEventListener('paste',e=>{e.preventDefault();const tx=e.clipboardData.get
 vis.addEventListener('click',e=>{const m=e.target.closest('.m,.math');if(m&&vis.contains(m)&&vis.isContentEditable)openMath(m)});
 vis.addEventListener('keyup',saveRange);vis.addEventListener('mouseup',saveRange);
 $('src').addEventListener('input',srcInput);
+{const MIN={vis:340,src:440},KEY='kritikdefter.edh';let H={};try{H=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+ const el=()=>edMode==='vis'?$('vis'):$('src');
+ const apply=()=>{for(const m of ['vis','src']){const e=m==='vis'?$('vis'):$('src');const h=Math.max(MIN[m],H[m]||MIN[m]);e.style.height=h+'px'}};
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}};
+ const setH=h=>{const m=edMode;H[m]=Math.max(MIN[m],Math.round(h));el().style.height=H[m]+'px'};
+ const g=$('edGrip');let y0=0,h0=0;
+ g.addEventListener('pointerdown',e=>{e.preventDefault();g.setPointerCapture(e.pointerId);g.classList.add('on');y0=e.clientY;h0=el().getBoundingClientRect().height});
+ g.addEventListener('pointermove',e=>{if(!g.classList.contains('on'))return;setH(h0+e.clientY-y0)});
+ const end=e=>{if(!g.classList.contains('on'))return;g.classList.remove('on');save()};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+ g.addEventListener('keydown',e=>{const st=e.shiftKey?120:40;if(e.key==='ArrowDown'){e.preventDefault();setH(el().getBoundingClientRect().height+st);save()}else if(e.key==='ArrowUp'){e.preventDefault();setH(el().getBoundingClientRect().height-st);save()}});
+ g.addEventListener('dblclick',()=>{H[edMode]=MIN[edMode];apply();save()});
+ apply();}
 $('src').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();$('src').setRangeText('  ',$('src').selectionStart,$('src').selectionEnd,'end');srcInput()}});
 $('tb').addEventListener('mousedown',e=>{if(e.target.closest('button[data-c]'))e.preventDefault()});
 $('tb').addEventListener('click',e=>{const m=e.target.closest('button[data-mode]');if(m){setMode(m.dataset.mode);return}const b=e.target.closest('button[data-c]');if(b)tbAction(b.dataset.c)});
